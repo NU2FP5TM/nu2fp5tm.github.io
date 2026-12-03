@@ -1,0 +1,878 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>UNO 纸牌游戏</title>
+<style type="text/css">
+body { margin: 0; padding: 12px 0; background: #1c140e; font-family: "Microsoft YaHei", SimSun, Arial, sans-serif; font-size: 13px; color: #f3e9d8; }
+#wrap { width: 960px; margin: 0 auto; }
+#title { text-align: center; font-size: 36px; font-weight: bold; margin: 0 0 10px 0; letter-spacing: 8px; }
+.t1 { color: #e53935; }
+.t2 { color: #fdd835; }
+.t3 { color: #43a047; }
+.btn { padding: 4px 12px; font-size: 13px; cursor: pointer; background: #ffeb3b; border: 2px solid #b59f00; color: #222; font-weight: bold; margin-left: 6px; }
+.inp { width: 160px; padding: 3px; font-size: 14px; }
+
+/* 设置页 */
+#setup { width: 560px; margin: 20px auto; background: #33241a; border: 4px solid #7a5230; padding: 20px; text-align: center; }
+#setup p { margin: 14px 0; font-size: 14px; }
+#setup label { margin: 0 8px; cursor: pointer; }
+#rules { height: 190px; overflow: auto; text-align: left; background: #241811; border: 1px solid #5b3d22; padding: 8px; line-height: 20px; font-size: 12px; color: #d9c9ae; }
+
+/* 版面 */
+#game { display: none; }
+#layout { border-collapse: collapse; }
+#layout td { padding: 0; vertical-align: top; }
+#stage { position: relative; width: 680px; height: 612px; background: #33241a; border: 3px solid #5b3d22; overflow: hidden; }
+#wood { position: absolute; left: 10px; top: 10px; width: 640px; height: 430px; border: 10px solid #7a4a22; background: #1f6b3f; -moz-border-radius: 90px; -webkit-border-radius: 90px; border-radius: 90px; }
+#ring { position: absolute; left: 34px; top: 34px; width: 588px; height: 378px; border: 2px solid #2f8a57; -moz-border-radius: 70px; -webkit-border-radius: 70px; border-radius: 70px; }
+
+/* 牌 */
+.card { position: absolute; width: 56px; height: 80px; border: 3px solid #fff; overflow: hidden; font-weight: bold; color: #fff; -moz-border-radius: 7px; -webkit-border-radius: 7px; border-radius: 7px; }
+.cardback { position: absolute; width: 56px; height: 80px; border: 3px solid #fff; background: #1a1a1a; -moz-border-radius: 7px; -webkit-border-radius: 7px; border-radius: 7px; }
+.cb { position: absolute; left: 5px; top: 24px; width: 46px; height: 30px; line-height: 30px; text-align: center; font-size: 15px; font-weight: bold; color: #ffeb3b; background: #d32f2f; }
+.chip { padding: 0 4px; font-weight: bold; color: #fff; }
+.c-red { background: #d32f2f; }
+.c-yellow { background: #f5c400; color: #222; }
+.c-green { background: #2e9d3a; }
+.c-blue { background: #1f5fbf; }
+.c-wild { background: #222; }
+.tl { position: absolute; left: 4px; top: 2px; font-size: 13px; line-height: 15px; }
+.tlw { position: absolute; left: 0; top: 0; width: 26px; height: 16px; line-height: 16px; text-align: center; font-size: 12px; background: #222; color: #fff; }
+.ov { position: absolute; left: 6px; top: 20px; width: 44px; height: 40px; line-height: 40px; text-align: center; font-size: 24px; background: #fff; -moz-border-radius: 22px; -webkit-border-radius: 22px; border-radius: 22px; }
+.t-red { color: #d32f2f; }
+.t-yellow { color: #c99700; }
+.t-green { color: #2e9d3a; }
+.t-blue { color: #1f5fbf; }
+.q { position: absolute; width: 28px; height: 40px; }
+.q1 { left: 0; top: 0; background: #d32f2f; }
+.q2 { left: 28px; top: 0; background: #f5c400; }
+.q3 { left: 0; top: 40px; background: #2e9d3a; }
+.q4 { left: 28px; top: 40px; background: #1f5fbf; }
+.wl { position: absolute; left: 8px; top: 22px; width: 40px; height: 36px; line-height: 36px; text-align: center; font-size: 20px; background: #222; color: #fff; }
+.ok { border-color: #ffeb3b; cursor: pointer; }
+.dim { border-color: #aaa; }
+.bluff { border-color: #ff9800; cursor: pointer; }
+
+/* 座位 */
+.seat { position: absolute; width: 100px; height: 62px; padding: 4px; border: 2px solid #8b5a2b; background: #2a1a0e; color: #f3e9d8; font-size: 12px; line-height: 16px; overflow: hidden; }
+.seatp { border-color: #4aa3ff; }
+.seatcur { border-color: #ffeb3b; background: #5a3b1e; }
+.sname { font-weight: bold; white-space: nowrap; overflow: hidden; height: 16px; }
+.minis { position: relative; height: 24px; margin-top: 2px; }
+.mini { position: absolute; top: 0; width: 12px; height: 18px; border: 2px solid #fff; background: #1a1a1a; }
+.plabel { position: absolute; width: 62px; text-align: center; color: #cfe8d8; font-size: 12px; }
+#info { position: absolute; left: 130px; top: 266px; width: 400px; text-align: center; color: #e6f3ea; line-height: 20px; }
+.cbadge { padding: 0 9px; border: 2px solid #fff; margin: 0 2px; }
+
+/* 下方操作栏 */
+#bar { position: absolute; left: 20px; top: 466px; width: 640px; height: 30px; }
+.np { position: absolute; left: 0; top: 0; width: 170px; height: 24px; line-height: 24px; padding: 0 8px; background: #2a1a0e; border: 2px solid #8b5a2b; font-weight: bold; white-space: nowrap; overflow: hidden; }
+.npcur { border-color: #ffeb3b; background: #5a3b1e; }
+.st { position: absolute; left: 200px; top: 0; width: 250px; line-height: 28px; color: #ffeb3b; font-weight: bold; white-space: nowrap; overflow: hidden; }
+.btns { position: absolute; right: 0; top: 0; white-space: nowrap; }
+#hand { position: absolute; left: 20px; top: 500px; width: 640px; height: 110px; }
+
+/* 对话框 */
+#dlg { position: absolute; display: none; left: 150px; width: 352px; border: 3px solid #ffeb3b; background: #2a1a0e; padding: 14px; text-align: center; z-index: 50; }
+#dlg .btn { margin: 0 4px; }
+.cbtn { width: 64px; height: 40px; color: #fff; border-color: #fff; font-size: 16px; }
+.rt { width: 100%; border-collapse: collapse; margin: 8px 0; }
+.rt td { padding: 3px 4px; border-bottom: 1px solid #5b3d22; font-size: 12px; }
+.win { color: #ffeb3b; font-weight: bold; }
+
+/* 退出按钮 + 合作模式计分表 */
+#exitbtn { position: absolute; right: 8px; top: 6px; z-index: 60; margin: 0; padding: 2px 10px; background: #b0452f; border-color: #6e2414; color: #fff; }
+.rt th { padding: 3px 4px; border-bottom: 2px solid #7a5230; font-size: 12px; color: #ffeb3b; font-weight: bold; }
+.rt td.sc { background: #4a2f12; color: #ffeb3b; font-weight: bold; }
+.rt td.na { color: #8a7a62; }
+.rt tr.tsum td { border-top: 2px solid #7a5230; font-weight: bold; color: #ffeb3b; }
+.rnote { font-size: 11px; color: #d9c9ae; margin: 4px 0 8px 0; }
+
+/* 出牌记录 */
+#logtitle { width: 230px; background: #7a4a22; color: #fff; font-weight: bold; padding: 6px 8px; border: 3px solid #5b3d22; border-bottom: 0; line-height: 18px; }
+#log { width: 218px; height: 566px; overflow: auto; background: #fbf6ea; color: #2b2b2b; border: 3px solid #5b3d22; padding: 6px; font-size: 13px; line-height: 19px; }
+.ln { border-bottom: 1px dotted #d8ccb0; padding: 2px 0; }
+.sys { color: #8a5a00; font-weight: bold; }
+.pa { color: #1565c0; }
+.po { color: #b71c1c; }
+</style>
+</head>
+<body>
+<div id="wrap">
+<div id="title"><span class="t1">U</span><span class="t2">N</span><span class="t3">O</span></div>
+
+<div id="setup">
+  <p>游戏模式：
+    <label><input type="radio" name="mode" id="m1" value="solo" checked="checked" onclick="onModeChange()"> 单人模式（各自为战）</label>
+    <label><input type="radio" name="mode" id="m2" value="team" onclick="onModeChange()"> 对家模式（4 人组队）</label>
+  </p>
+  <p>你的名字：<input id="pname" class="inp" type="text" maxlength="12" value=""></p>
+  <p id="rowNum">游戏人数（含你）：
+    <select id="pnum">
+      <option value="2">2 人</option>
+      <option value="3">3 人</option>
+      <option value="4" selected="selected">4 人</option>
+      <option value="5">5 人</option>
+      <option value="6">6 人</option>
+      <option value="7">7 人</option>
+      <option value="8">8 人</option>
+      <option value="9">9 人</option>
+      <option value="10">10 人</option>
+    </select>
+  </p>
+  <p id="rowPartner" style="display:none;">选择你的对家：
+    <select id="ppartner">
+      <option value="0">电脑小A</option>
+      <option value="1">电脑小B</option>
+      <option value="2">电脑小C</option>
+    </select>
+    <br><span style="font-size:12px;color:#a8d5b8;">对家坐在你的正对面，另外两位电脑玩家是对手</span>
+  </p>
+  <p><input type="button" class="btn" value="入座，开始游戏" onclick="startGame()"></p>
+  <div id="rules">
+    <b>完整规则：</b><br>
+    1. 全副 108 张牌，每人发 7 张；翻开的第一张为起始牌（若是 +4 则放回重洗）。<br>
+    2. 出牌须与弃牌堆顶牌的颜色、数字或符号相同，万能牌随时可出。<br>
+    3. 跳过：下家被跳过。反转：改变方向（两人时等同跳过）。+2：下家抽 2 张并被跳过（不可叠加）。<br>
+    4. 变色：自选颜色。变色 +4：自选颜色，下家抽 4 张并被跳过；<b>只有手上没有当前颜色的牌时才能合法打出</b>。下家可以质疑：质疑成功则出牌者改抽 4 张，下家照常出牌；质疑失败则下家抽 6 张并被跳过。你手上有当前颜色时也能强行打出 +4（橙色边框，会弹出确认），但可能被质疑。<br>
+    5. 无牌可出时必须抽 1 张，抽到的牌能出就可以立刻打出，否则过牌。有牌可出时不能抽牌。<br>
+    6. 手上剩 1 张牌时必须喊 UNO（剩 2 张时就可以先按 UNO 按钮）；在下一位玩家出牌前被抓到没喊，罚抽 2 张。你也可以抓对手没喊 UNO 的情况。<br>
+    7. 牌堆抽完时，把弃牌堆（保留顶牌）洗牌后继续使用。<br>
+    8. 先出完手牌者赢得本局，并得到对手手牌的点数总和（数字牌=面值，跳过/反转/+2=20，万能牌=50）。累计先达 500 分获得整场胜利。<br>
+    <b>单人模式：</b>2~10 人各自为战，赢家得到所有其他人的手牌点数。<br>
+    <b>对家模式：</b>固定 4 人，你和你选择的对家相对而坐组成一队，另外两人是对手队。任一玩家出完手牌，本局即结束，该队得到对手两人手牌点数之和；累计先达 500 分的队伍获胜。电脑队友会尽量配合你，比如你快出完牌时，它会优先用跳过/+2 把出牌权交给你。
+  </div>
+</div>
+
+<div id="game">
+<table id="layout" cellspacing="0" cellpadding="0" border="0"><tr>
+<td>
+  <div id="stage">
+    <div id="wood"></div>
+    <div id="ring"></div>
+    <div id="seats"></div>
+    <div id="piles"></div>
+    <div id="info"></div>
+    <div id="bar"></div>
+    <div id="hand"></div>
+    <div id="dlg"></div>
+    <input type="button" class="btn" id="exitbtn" value="退出" onclick="exitGame()">
+  </div>
+</td>
+<td style="padding-left:10px;">
+  <div id="logtitle">出牌记录</div>
+  <div id="log"></div>
+</td>
+</tr></table>
+</div>
+</div>
+
+<script type="text/javascript">
+var COLORS = ['red', 'yellow', 'green', 'blue'];
+var CN = { red: '红', yellow: '黄', green: '绿', blue: '蓝' };
+var HEX = { red: '#d32f2f', yellow: '#f5c400', green: '#2e9d3a', blue: '#1f5fbf' };
+var BOTS = ['电脑小A', '电脑小B', '电脑小C', '电脑小D', '电脑小E', '电脑小F', '电脑小G', '电脑小H', '电脑小I'];
+var SX = 330, SY = 230, RX = 268, RY = 185;
+var GID = 0;
+var g = null;
+
+function $(id) { return document.getElementById(id); }
+function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function pname(p) {
+  var cls = '';
+  if (g.team && p != 0) cls = (p % 2 == 0) ? ' class="pa"' : ' class="po"';
+  return '<b' + cls + '>' + ((p == 0) ? '你' : esc(g.names[p])) + '</b>';
+}
+function isNum(c) { return c.v >= '0' && c.v <= '9'; }
+function label(c) {
+  var v = c.v;
+  if (v == 'S') return '跳';
+  if (v == 'R') return '反';
+  if (v == 'D') return '+2';
+  if (v == 'W') return '变';
+  if (v == 'F') return '+4';
+  return v;
+}
+function chip(c) {
+  return '<span class="chip c-' + c.c + '">' + (c.c == 'wild' ? '' : CN[c.c]) + label(c) + '</span>';
+}
+function cchip(col) { return '<span class="chip c-' + col + '">' + CN[col] + '</span>'; }
+function cardPts(c) {
+  if (isNum(c)) return parseInt(c.v, 10);
+  if (c.c == 'wild') return 50;
+  return 20;
+}
+function buildDeck() {
+  var d = [], i, k, j;
+  var vals = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'S', 'R', 'D'];
+  for (i = 0; i < 4; i++) {
+    d[d.length] = { c: COLORS[i], v: '0' };
+    for (k = 0; k < 2; k++) {
+      for (j = 0; j < vals.length; j++) {
+        d[d.length] = { c: COLORS[i], v: vals[j] };
+      }
+    }
+  }
+  for (i = 0; i < 4; i++) {
+    d[d.length] = { c: 'wild', v: 'W' };
+    d[d.length] = { c: 'wild', v: 'F' };
+  }
+  return d;
+}
+function shuffle(a) {
+  var i, j, t;
+  for (i = a.length - 1; i > 0; i--) {
+    j = Math.floor(Math.random() * (i + 1));
+    t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+}
+function drawCard() {
+  var top;
+  if (g.deck.length == 0 && g.discard.length > 1) {
+    top = g.discard.pop();
+    g.deck = g.discard;
+    g.discard = [top];
+    shuffle(g.deck);
+  }
+  if (g.deck.length == 0) return null;
+  return g.deck.pop();
+}
+function drawN(p, n) {
+  var i, c;
+  for (i = 0; i < n; i++) {
+    c = drawCard();
+    if (c) g.hands[p][g.hands[p].length] = c;
+  }
+  if (g.hands[p].length > 1) {
+    if (p == 0) g.unoCalled = false;
+    if (g.unoMiss == p) g.unoMiss = -1;
+  }
+}
+function topCard() { return g.discard[g.discard.length - 1]; }
+function hasColor(hand, color) {
+  var i;
+  for (i = 0; i < hand.length; i++) {
+    if (hand[i].c != 'wild' && hand[i].c == color) return true;
+  }
+  return false;
+}
+function legal(c, hand) {
+  if (c.c == 'wild') {
+    if (c.v == 'F') return !hasColor(hand, g.color);
+    return true;
+  }
+  return c.c == g.color || c.v == topCard().v;
+}
+function hasLegal(hand) {
+  var i;
+  for (i = 0; i < hand.length; i++) {
+    if (legal(hand[i], hand)) return true;
+  }
+  return false;
+}
+function nextIdx(i) { return (i + g.dir + g.n) % g.n; }
+function say(s) {
+  g.logs[g.logs.length] = '<div class="ln">' + s + '</div>';
+  if (g.logs.length > 400) g.logs.shift();
+  g.logVer++;
+}
+
+/* ---------- 开局 ---------- */
+function onModeChange() {
+  var t = $('m2').checked;
+  $('rowNum').style.display = t ? 'none' : 'block';
+  $('rowPartner').style.display = t ? 'block' : 'none';
+}
+function clearDlg() {
+  var d = $('dlg');
+  d.innerHTML = '';
+  d.style.display = 'none';
+}
+function startGame() {
+  var name = $('pname').value.replace(/^\s+|\s+$/g, '');
+  var team = $('m2').checked;
+  var n = team ? 4 : parseInt($('pnum').value, 10);
+  var i, k, a, pi, others;
+  if (name == '') name = '玩家';
+  GID++;
+  g = { gid: GID, team: team, n: n, names: [name], scores: [], tscores: [0, 0], hands: [], deck: [], discard: [], seat: [],
+        lastColor: [], cur: 0, dir: 1, color: '', drawn: -1, pending: -1, over: false, matchOver: false,
+        waiting: false, wd: null, unoMiss: -1, unoCalled: false,
+        dealer: n - 1, logs: [], logVer: 0, logShown: -1, round: 0, winner: -1, lastPts: 0 };
+  if (team) {
+    pi = parseInt($('ppartner').value, 10);
+    others = [];
+    for (k = 0; k < 3; k++) { if (k != pi) others[others.length] = BOTS[k]; }
+    g.names[1] = others[0];
+    g.names[2] = BOTS[pi];
+    g.names[3] = others[1];
+  } else {
+    for (i = 1; i < n; i++) g.names[i] = BOTS[i - 1];
+  }
+  for (i = 1; i < n; i++) {
+    a = (90 + i * 360 / n) * Math.PI / 180;
+    g.seat[i] = { x: Math.round(SX + RX * Math.cos(a)), y: Math.round(SY + RY * Math.sin(a)) };
+  }
+  for (i = 0; i < n; i++) g.scores[i] = 0;
+  clearDlg();
+  $('setup').style.display = 'none';
+  $('game').style.display = 'block';
+  startRound();
+}
+
+function startRound() {
+  var i, c, first;
+  g.round++;
+  g.deck = buildDeck();
+  shuffle(g.deck);
+  g.discard = [];
+  g.hands = [];
+  for (i = 0; i < g.n; i++) { g.hands[i] = []; g.lastColor[i] = ''; }
+  for (i = 0; i < g.n; i++) drawN(i, 7);
+  c = g.deck.pop();
+  while (c.v == 'F') {
+    g.deck[g.deck.length] = c;
+    shuffle(g.deck);
+    c = g.deck.pop();
+  }
+  g.discard[0] = c;
+  g.color = c.c;
+  g.dir = 1;
+  g.drawn = -1;
+  g.pending = -1;
+  g.over = false;
+  g.waiting = false;
+  g.wd = null;
+  g.unoMiss = -1;
+  g.unoCalled = false;
+  first = (g.dealer + 1) % g.n;
+  g.cur = first;
+  say('<span class="sys">—— 第 ' + g.round + ' 局 ——</span>');
+  say('庄家是 ' + pname(g.dealer) + '，起始牌：' + chip(c) + '。');
+  if (c.v == 'S') {
+    say('起始牌是跳过：' + pname(first) + ' 被跳过。');
+    g.cur = nextIdx(first);
+  } else if (c.v == 'R') {
+    g.dir = -1;
+    g.cur = g.dealer;
+    say('起始牌是反转：由庄家 ' + pname(g.dealer) + ' 先出牌，方向反转。');
+  } else if (c.v == 'D') {
+    drawN(first, 2);
+    say('起始牌是 +2：' + pname(first) + ' 抽 2 张并被跳过。');
+    g.cur = nextIdx(first);
+  } else if (c.v == 'W') {
+    g.color = '';
+    if (first == 0) {
+      g.pending = -2;
+      say('起始牌是变色牌：请你选择颜色。');
+    } else {
+      g.color = bestColor(g.hands[first], first);
+      say('起始牌是变色牌：' + pname(first) + ' 选择了 ' + cchip(g.color) + '。');
+    }
+  }
+  render();
+  maybeBot();
+}
+
+/* ---------- 显示 ---------- */
+function cardHtml(c, left, top, cls, click) {
+  var inner;
+  if (c.c == 'wild') {
+    inner = '<div class="q q1"></div><div class="q q2"></div><div class="q q3"></div><div class="q q4"></div>' +
+            '<div class="wl">' + label(c) + '</div><div class="tlw">' + label(c) + '</div>';
+  } else {
+    inner = '<div class="tl">' + label(c) + '</div><div class="ov t-' + c.c + '">' + label(c) + '</div>';
+  }
+  return '<div class="card c-' + c.c + ' ' + cls + '" style="left:' + left + 'px;top:' + top + 'px;"' +
+         (click ? ' onclick="' + click + '"' : '') + '>' + inner + '</div>';
+}
+function backHtml(left, top, cls, click) {
+  return '<div class="cardback ' + cls + '" style="left:' + left + 'px;top:' + top + 'px;"' +
+         (click ? ' onclick="' + click + '"' : '') + '><div class="cb">UNO</div></div>';
+}
+function humanTurn() {
+  return (g.cur == 0 && !g.over && !g.waiting && g.pending == -1);
+}
+function renderSeats() {
+  var h = '', i, p, cnt, m, k, mini, cur, tag, info;
+  for (i = 1; i < g.n; i++) {
+    p = g.seat[i];
+    cnt = g.hands[i].length;
+    m = (cnt > 10) ? 10 : cnt;
+    cur = (g.cur == i && !g.over);
+    mini = '';
+    for (k = 0; k < m; k++) mini += '<div class="mini" style="left:' + (k * 7) + 'px;"></div>';
+    if (cnt > 10) mini += '<span style="position:absolute;left:84px;top:1px;">+' + (cnt - 10) + '</span>';
+    tag = '';
+    if (g.team) tag = (i % 2 == 0) ? '[队友] ' : '[对手] ';
+    info = cnt + ' 张' + (g.team ? '' : ' · ' + g.scores[i] + ' 分');
+    h += '<div class="seat' + ((g.team && i % 2 == 0) ? ' seatp' : '') + (cur ? ' seatcur' : '') +
+         '" style="left:' + (p.x - 56) + 'px;top:' + (p.y - 37) + 'px;">' +
+         '<div class="sname">' + tag + esc(g.names[i]) + (cur ? ' …' : '') + '</div>' +
+         '<div>' + info + '</div>' +
+         '<div class="minis">' + mini + '</div></div>';
+  }
+  $('seats').innerHTML = h;
+}
+function renderPiles() {
+  var t = topCard(), h = '', need, hand = g.hands[0], bg, dirtxt, tline = '';
+  need = (humanTurn() && g.drawn < 0 && !hasLegal(hand));
+  bg = (g.color == '') ? '#555' : HEX[g.color];
+  h += '<div class="plabel" style="left:257px;top:148px;">牌堆</div>';
+  h += '<div class="plabel" style="left:341px;top:148px;">弃牌堆</div>';
+  h += backHtml(254, 167, 'dim', '');
+  h += backHtml(257, 170, need ? 'ok' : 'dim', 'humanDraw()');
+  h += '<div style="position:absolute;left:334px;top:163px;width:76px;height:100px;background:' + bg + ';"></div>';
+  h += cardHtml(t, 341, 170, 'dim', '');
+  $('piles').innerHTML = h;
+  dirtxt = (g.dir == 1) ? '顺时针' : '逆时针';
+  if (g.team) tline = '<br>我方 ' + g.tscores[0] + ' 分　对方 ' + g.tscores[1] + ' 分';
+  $('info').innerHTML = '当前颜色<span class="cbadge" style="background:' + bg + ';">　</span>' +
+                        '　方向：' + dirtxt + '　牌堆：' + g.deck.length + ' 张' + tline;
+}
+function renderHand() {
+  var hand = g.hands[0], cnt = hand.length, W = 640, step = 66, start, i, c, allowed, lg, ok, bl, cls, top, h = '';
+  if (cnt > 1 && (cnt - 1) * step + 62 > W) step = Math.floor((W - 62) / (cnt - 1));
+  start = Math.floor((W - ((cnt > 0 ? cnt - 1 : 0) * step + 62)) / 2);
+  if (start < 0) start = 0;
+  for (i = 0; i < cnt; i++) {
+    c = hand[i];
+    allowed = humanTurn() && (g.drawn < 0 || g.drawn == i);
+    lg = legal(c, hand);
+    ok = allowed && lg;
+    bl = allowed && !lg && c.v == 'F';
+    cls = ok ? 'ok' : (bl ? 'dim bluff' : 'dim');
+    top = ok ? 0 : 18;
+    h += cardHtml(c, start + i * step, top, cls, 'humanPlay(' + i + ')');
+  }
+  $('hand').innerHTML = h;
+}
+function renderBar() {
+  var hand = g.hands[0], st = '', b = '', cur = (g.cur == 0 && !g.over), sc;
+  if (g.over) st = '本局结束';
+  else if (g.waiting) st = '等待你决定是否质疑……';
+  else if (g.pending != -1) st = '请选择颜色';
+  else if (g.cur == 0) {
+    if (g.drawn >= 0) st = '可打出抽到的牌，或按“过牌”';
+    else if (!hasLegal(hand)) st = '没有可出的牌，请点击牌堆抽牌';
+    else st = '轮到你了！';
+  } else st = '轮到 ' + esc(g.names[g.cur]) + '……';
+  if (humanTurn() && g.drawn >= 0) b += '<input type="button" class="btn" value="过牌" onclick="humanPass()">';
+  if (!g.over && (g.unoMiss == 0 || (humanTurn() && hand.length == 2 && !g.unoCalled))) {
+    b += '<input type="button" class="btn" value="UNO!" onclick="callUno()">';
+  }
+  if (!g.over && g.unoMiss > 0) {
+    b += '<input type="button" class="btn" value="抓 ' + esc(g.names[g.unoMiss]) + ' 没喊 UNO！" onclick="catchUno()">';
+  }
+  sc = g.team ? ('我方 ' + g.tscores[0] + ' 分') : (g.scores[0] + ' 分');
+  $('bar').innerHTML = '<div class="np' + (cur ? ' npcur' : '') + '">' + esc(g.names[0]) + '　' + sc + '</div>' +
+                       '<div class="st">' + st + '</div><div class="btns">' + b + '</div>';
+}
+function renderExit() {
+  /* 计分板出现时隐藏局中退出按钮，只能用计分板里的按钮 */
+  $('exitbtn').style.display = g.over ? 'none' : 'block';
+}
+function renderDlg() {
+  var d = $('dlg'), h = '', i, k, j, pts, rows = '', w, nm, wt, win, order, lose, wn;
+  if (g.over) {
+    wt = g.winner % 2;
+    wn = (wt == 0) ? '我方' : '对方';
+    order = g.team ? [0, 2, 1, 3] : [];
+    if (!g.team) { for (i = 0; i < g.n; i++) order[i] = i; }
+    for (k = 0; k < order.length; k++) {
+      i = order[k];
+      pts = 0;
+      for (j = 0; j < g.hands[i].length; j++) pts += cardPts(g.hands[i][j]);
+      nm = (i == 0) ? '你（' + esc(g.names[0]) + '）' : esc(g.names[i]);
+      if (g.team) {
+        win = (i % 2 == wt);
+        lose = !win;
+        rows += '<tr' + (win ? ' class="win"' : '') + '><td>' + nm + '</td>' +
+                '<td>' + (i % 2 == 0 ? '我方' : '对方') + (win ? '（胜）' : '') + '</td>' +
+                '<td>剩 ' + g.hands[i].length + ' 张</td>' +
+                (lose ? '<td class="sc">' + pts + ' 点</td>' : '<td class="na">不计分</td>') + '</tr>';
+      } else {
+        win = (i == g.winner);
+        rows += '<tr' + (win ? ' class="win"' : '') + '><td>' + nm + '</td>' +
+                '<td>剩 ' + g.hands[i].length + ' 张</td><td>' + pts + ' 点</td>' +
+                '<td>累计 ' + g.scores[i] + ' 分</td></tr>';
+      }
+    }
+    if (g.team) {
+      w = (g.winner == 0 ? '你' : esc(g.names[g.winner])) + '率先出完手牌，' + wn + '赢得本局！';
+      h = '<div class="win" style="font-size:16px;">' + w + '</div>' +
+          '<table class="rt" cellspacing="0" cellpadding="0" border="0">' +
+          '<tr><th>玩家</th><th>队伍</th><th>剩余手牌</th><th>手牌点数<br><span style="font-weight:normal;font-size:11px;">（败方手牌计入胜方）</span></th></tr>' +
+          rows +
+          '<tr class="tsum"><td colspan="3">败方手牌合计 → ' + wn + '本局得分</td><td class="sc">+' + g.lastPts + ' 分</td></tr>' +
+          '</table>' +
+          '<div class="rnote">说明：最右列是败方两位玩家剩余手牌的点数，合计后全部计入胜方；胜方队伍的剩余手牌不计分。</div>' +
+          '<div>累计：我方 ' + g.tscores[0] + ' 分　对方 ' + g.tscores[1] + ' 分</div><br>';
+      if (g.matchOver) {
+        h += '<div class="win" style="margin-bottom:8px;">' + wn + '累计达到 500 分，赢得整场比赛！</div>';
+      }
+    } else {
+      w = (g.winner == 0) ? '你赢了本局！' : esc(g.names[g.winner]) + ' 赢了本局！';
+      h = '<div class="win" style="font-size:16px;">' + w + '（+' + g.lastPts + ' 分）</div>' +
+          '<table class="rt" cellspacing="0" cellpadding="0" border="0">' + rows + '</table>';
+      if (g.matchOver) {
+        h += '<div class="win" style="margin-bottom:8px;">累计达到 500 分，' + (g.winner == 0 ? '你' : esc(g.names[g.winner])) + ' 赢得整场比赛！</div>';
+      }
+    }
+    if (g.matchOver) h += '<input type="button" class="btn" value="再来一场" onclick="startGame()">';
+    else h += '<input type="button" class="btn" value="下一局" onclick="nextRound()">';
+    h += '<input type="button" class="btn" value="退出游戏" onclick="exitGame(1)">';
+    d.style.top = '30px';
+  } else if (g.waiting) {
+    h = esc(g.names[g.wd.p]) + ' 打出了 +4，你要质疑吗？<br>' +
+        '<span style="font-size:12px;color:#d9c9ae;">质疑成功：他罚抽 4 张；质疑失败：你罚抽 6 张并被跳过</span><br><br>' +
+        '<input type="button" class="btn" value="质疑" onclick="humanChallenge(true)">' +
+        '<input type="button" class="btn" value="接受" onclick="humanChallenge(false)">';
+    d.style.top = '312px';
+  } else if (g.pending != -1) {
+    h = '请选择颜色<br><br>' +
+        '<input type="button" class="btn cbtn c-red" value="红" onclick="pickColor(\'red\')">' +
+        '<input type="button" class="btn cbtn c-yellow" value="黄" onclick="pickColor(\'yellow\')" style="color:#222;">' +
+        '<input type="button" class="btn cbtn c-green" value="绿" onclick="pickColor(\'green\')">' +
+        '<input type="button" class="btn cbtn c-blue" value="蓝" onclick="pickColor(\'blue\')">';
+    d.style.top = '312px';
+  } else {
+    d.innerHTML = '';
+    d.style.display = 'none';
+    return;
+  }
+  d.innerHTML = h;
+  d.style.display = 'block';
+}
+function renderLog() {
+  var l = $('log');
+  if (g.logShown == g.logVer) return;
+  g.logShown = g.logVer;
+  l.innerHTML = g.logs.join('');
+  l.scrollTop = l.scrollHeight;
+}
+function render() {
+  renderSeats();
+  renderPiles();
+  renderHand();
+  renderBar();
+  renderExit();
+  renderDlg();
+  renderLog();
+}
+
+/* ---------- 玩家操作 ---------- */
+function humanPlay(i) {
+  if (g.over || g.cur != 0 || g.waiting || g.pending != -1) return;
+  if (g.drawn >= 0 && g.drawn != i) return;
+  var hand = g.hands[0], c = hand[i];
+  if (!c) return;
+  if (!legal(c, hand)) {
+    if (c.v == 'F') {
+      if (!confirm('你手上还有“' + CN[g.color] + '”色的牌，现在打出 +4 属于违规（虚张声势），对手可能质疑你，质疑成功你要罚抽 4 张。\n确定要打出吗？')) return;
+    } else {
+      say('这张牌现在不能出。');
+      render();
+      return;
+    }
+  }
+  if (c.c == 'wild') {
+    g.pending = i;
+    render();
+    return;
+  }
+  doPlay(0, i, '');
+}
+function pickColor(col) {
+  var i;
+  if (g.pending == -2) {
+    g.pending = -1;
+    g.color = col;
+    g.lastColor[0] = col;
+    say('你选择了颜色 ' + cchip(col) + '。');
+    render();
+    return;
+  }
+  if (g.pending < 0) return;
+  i = g.pending;
+  g.pending = -1;
+  doPlay(0, i, col);
+}
+function humanDraw() {
+  if (g.over || g.cur != 0 || g.waiting || g.pending != -1 || g.drawn >= 0) return;
+  var hand = g.hands[0], c;
+  if (hasLegal(hand)) {
+    say('你手上有可以出的牌，不能抽牌。');
+    render();
+    return;
+  }
+  g.unoMiss = -1;
+  c = drawCard();
+  if (!c) { say('牌堆已空，无法抽牌，过牌。'); advance(); return; }
+  hand[hand.length] = c;
+  if (legal(c, hand)) {
+    g.drawn = hand.length - 1;
+    say('你抽到一张可以出的牌：' + chip(c) + '，可以打出或过牌。');
+    render();
+  } else {
+    say('你抽了一张牌（' + chip(c) + '），无法出牌，过牌。');
+    advance();
+  }
+}
+function humanPass() {
+  if (g.over || g.cur != 0 || g.waiting || g.drawn < 0) return;
+  g.unoMiss = -1;
+  say('你选择过牌。');
+  advance();
+}
+function callUno() {
+  if (g.over) return;
+  if (g.unoMiss == 0) {
+    g.unoMiss = -1;
+    say('你喊了 <b>UNO！</b>');
+  } else if (g.cur == 0 && g.hands[0].length == 2 && !g.unoCalled) {
+    g.unoCalled = true;
+    say('你先喊了 <b>UNO！</b>');
+  }
+  render();
+}
+function catchUno() {
+  var p;
+  if (g.over || g.unoMiss <= 0) return;
+  p = g.unoMiss;
+  g.unoMiss = -1;
+  say('你抓到 ' + pname(p) + ' 没喊 UNO！罚抽 2 张。');
+  drawN(p, 2);
+  render();
+}
+function humanChallenge(b) {
+  if (!g.waiting) return;
+  resolveWD4(b);
+}
+
+/* ---------- 出牌核心 ---------- */
+function doPlay(p, i, col) {
+  var hand = g.hands[p], c = hand.splice(i, 1)[0], nm = pname(p);
+  var prevColor = g.color, illegal = false, desc;
+  if (c.v == 'F') illegal = hasColor(hand, prevColor);
+  g.discard[g.discard.length] = c;
+  g.color = (c.c == 'wild') ? col : c.c;
+  g.lastColor[p] = g.color;
+  g.drawn = -1;
+  g.pending = -1;
+  g.unoMiss = -1;
+  desc = nm + ' 打出 ' + chip(c);
+  if (c.c == 'wild') desc += '，选择颜色 ' + cchip(col);
+  say(desc + '。');
+  if (p == 0) {
+    if (hand.length == 1 && !g.unoCalled) g.unoMiss = 0;
+    g.unoCalled = false;
+  } else if (hand.length == 1) {
+    if (Math.random() < 0.15 && !(g.team && p % 2 == 0)) { g.unoMiss = p; }
+    else { say(nm + ' 喊出 <b>UNO！</b>'); }
+  }
+  if (c.v == 'F') { startWD4(p, illegal); return; }
+  applyEffect(p, c);
+}
+function applyEffect(p, c) {
+  var nx = nextIdx(p);
+  if (c.v == 'S') {
+    say(pname(nx) + ' 被跳过。');
+    g.cur = nextIdx(nx);
+  } else if (c.v == 'R') {
+    g.dir = -g.dir;
+    if (g.n == 2) {
+      g.cur = p;
+      say('两人局反转等于跳过，' + pname(p) + ' 再出一次。');
+    } else {
+      say('方向反转。');
+      g.cur = nextIdx(p);
+    }
+  } else if (c.v == 'D') {
+    drawN(nx, 2);
+    say(pname(nx) + ' 抽 2 张并被跳过。');
+    g.cur = nextIdx(nx);
+  } else {
+    g.cur = nx;
+  }
+  finishTurn(p);
+}
+function startWD4(p, illegal) {
+  var nx = nextIdx(p);
+  g.wd = { p: p, illegal: illegal };
+  if (nx == 0) {
+    g.waiting = true;
+    say(pname(p) + ' 的 +4 等待你决定是否质疑。');
+    render();
+  } else {
+    resolveWD4(Math.random() < 0.3);
+  }
+}
+function resolveWD4(chal) {
+  var p = g.wd.p, illegal = g.wd.illegal, nx = nextIdx(p), nn = pname(nx), pn = pname(p);
+  g.waiting = false;
+  g.wd = null;
+  if (!chal) {
+    drawN(nx, 4);
+    say(nn + ' 接受，抽 4 张并被跳过。');
+    g.cur = nextIdx(nx);
+  } else if (illegal) {
+    say(nn + ' 质疑成功！' + pn + ' 手上有当前颜色的牌，罚抽 4 张，' + nn + ' 照常出牌。');
+    drawN(p, 4);
+    g.cur = nx;
+  } else {
+    say(nn + ' 质疑失败！' + pn + ' 的 +4 合法，' + nn + ' 罚抽 6 张并被跳过。');
+    drawN(nx, 6);
+    g.cur = nextIdx(nx);
+  }
+  finishTurn(p);
+}
+function finishTurn(p) {
+  if (g.hands[p].length == 0) { endRound(p); return; }
+  render();
+  maybeBot();
+}
+function advance() {
+  g.cur = nextIdx(g.cur);
+  g.drawn = -1;
+  render();
+  maybeBot();
+}
+function endRound(p) {
+  var i, j, pts = 0, t = p % 2, wn;
+  g.over = true;
+  g.waiting = false;
+  g.unoMiss = -1;
+  for (i = 0; i < g.n; i++) {
+    if (g.team ? (i % 2 != t) : (i != p)) {
+      for (j = 0; j < g.hands[i].length; j++) pts += cardPts(g.hands[i][j]);
+    }
+  }
+  g.winner = p;
+  g.lastPts = pts;
+  if (g.team) {
+    g.tscores[t] += pts;
+    wn = (t == 0) ? '我方' : '对方';
+    say('<span class="sys">本局结束！' + (p == 0 ? '你' : esc(g.names[p])) + ' 率先出完手牌，' + wn + '得 ' + pts +
+        ' 分（累计 ' + g.tscores[t] + ' 分）。</span>');
+    if (g.tscores[t] >= 500) {
+      g.matchOver = true;
+      say('<span class="sys">' + wn + '累计达到 500 分，赢得整场比赛！</span>');
+    }
+  } else {
+    g.scores[p] += pts;
+    say('<span class="sys">本局结束！' + (p == 0 ? '你获胜' : esc(g.names[p]) + ' 获胜') + '，得 ' + pts + ' 分（累计 ' + g.scores[p] + ' 分）。</span>');
+    if (g.scores[p] >= 500) {
+      g.matchOver = true;
+      say('<span class="sys">' + (p == 0 ? '你' : esc(g.names[p])) + ' 累计达到 500 分，赢得整场比赛！</span>');
+    }
+  }
+  render();
+}
+function nextRound() {
+  if (!g.over || g.matchOver) return;
+  g.dealer = (g.dealer + 1) % g.n;
+  startRound();
+}
+/* fromDlg：只有计分板里的“退出游戏”按钮会传 1；
+   局中按钮在计分板出现时被隐藏，这里再挡一次作为保险 */
+function exitGame(fromDlg) {
+  if (!g) return;
+  if (g.over && !fromDlg) return;
+  if (!g.over && !confirm('确定要退出当前游戏吗？本局进度不会保存。')) return;
+  again();
+}
+function again() {
+  GID++;
+  g = null;
+  clearDlg();
+  $('game').style.display = 'none';
+  $('setup').style.display = 'block';
+}
+
+/* ---------- 电脑玩家 ---------- */
+function maybeBot() {
+  if (g.over || g.cur == 0 || g.waiting || g.pending != -1) return;
+  var gid = g.gid;
+  var d = (g.unoMiss >= 0) ? 1800 : 900;
+  setTimeout(function () {
+    if (g && g.gid == gid) botTurn();
+  }, d);
+}
+function bestColor(hand, p) {
+  var cnt = { red: 0, yellow: 0, green: 0, blue: 0 }, i, best = 'red', k, pc;
+  for (i = 0; i < hand.length; i++) {
+    if (hand[i].c != 'wild') cnt[hand[i].c]++;
+  }
+  for (k = 0; k < 4; k++) {
+    if (cnt[COLORS[k]] > cnt[best]) best = COLORS[k];
+  }
+  if (g.team) {
+    pc = g.lastColor[(p + 2) % 4];
+    if (pc && cnt[pc] >= cnt[best] - 1) best = pc;
+  }
+  return best;
+}
+function botPick(p) {
+  var hand = g.hands[p], i, c, act = -1, skp = -1, num = -1, w = -1, f = -1;
+  var hc = hasColor(hand, g.color);
+  var urgent = g.hands[nextIdx(p)].length <= 2;
+  var help = g.team && g.hands[(p + 2) % 4].length <= 2;
+  var bluffOK = !(g.team && p % 2 == 0);
+  for (i = 0; i < hand.length; i++) {
+    c = hand[i];
+    if (c.c == 'wild') {
+      if (c.v == 'W') { if (w < 0) w = i; }
+      else { if (f < 0) f = i; }
+    } else if (c.c == g.color || c.v == topCard().v) {
+      if (isNum(c)) { if (num < 0) num = i; }
+      else {
+        if (act < 0) act = i;
+        if ((c.v == 'S' || c.v == 'D') && skp < 0) skp = i;
+      }
+    }
+  }
+  if (bluffOK && f >= 0 && hc && (act >= 0 || num >= 0) && Math.random() < 0.1) return f;
+  if ((urgent || help) && skp >= 0) return skp;
+  if ((urgent || help) && f >= 0 && !hc) return f;
+  if (act >= 0) return act;
+  if (num >= 0) return num;
+  if (w >= 0) return w;
+  if (f >= 0 && !hc) return f;
+  return -1;
+}
+function botTurn() {
+  if (g.over || g.cur == 0 || g.waiting || g.pending != -1) return;
+  var p = g.cur, hand = g.hands[p], idx, c, col = '', tmp, i;
+  if (g.unoMiss == 0 && (!g.team || p % 2 == 1)) {
+    if (Math.random() < 0.75) {
+      say(pname(p) + ' 发现你没喊 UNO！你罚抽 2 张。');
+      drawN(0, 2);
+    }
+  }
+  g.unoMiss = -1;
+  idx = botPick(p);
+  if (idx < 0) {
+    c = drawCard();
+    if (!c) { say(pname(p) + ' 无牌可抽，过牌。'); advance(); return; }
+    hand[hand.length] = c;
+    if (legal(c, hand)) {
+      idx = hand.length - 1;
+    } else {
+      say(pname(p) + ' 抽了一张牌并过牌。');
+      advance();
+      return;
+    }
+  }
+  c = hand[idx];
+  if (c.c == 'wild') {
+    tmp = [];
+    for (i = 0; i < hand.length; i++) { if (i != idx) tmp[tmp.length] = hand[i]; }
+    col = bestColor(tmp, p);
+  }
+  doPlay(p, idx, col);
+}
+</script>
+</body>
+</html>
